@@ -385,8 +385,15 @@ if SENTRY_DSN:
         dsn=SENTRY_DSN,
         environment=os.environ.get('SENTRY_ENVIRONMENT', 'development' if DEBUG else 'production'),
         traces_sample_rate=float(os.environ.get('SENTRY_TRACES_SAMPLE_RATE', '0.0')),
-        send_default_pii=False,
         max_request_body_size='never',
+        # sentry-sdk 3 replaced send_default_pii with data_collection, whose defaults
+        # collect user identity, cookies, bodies and SQL parameters. Keep them out.
+        data_collection={
+            'user_info': False,
+            'cookies': {'mode': 'off'},
+            'http_bodies': [],
+            'database_query_data': False,
+        },
     )
 
 FIREBASE_CREDENTIALS_PATH = os.environ.get('FIREBASE_CREDENTIALS_PATH', '')

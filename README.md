@@ -94,7 +94,7 @@ docker compose exec backend python manage.py createsuperuser
 
 ## 🛠️ Lokal ishlash — uv
 
-[uv o‘rnating](https://docs.astral.sh/uv/getting-started/installation/). Docker build va CI’da uv **0.12.5** ishlatiladi. PostgreSQL va Redis kerak; MinIO ixtiyoriy. Python **3.14** `.python-version` orqali tanlanadi; uv kerak bo‘lsa uni yuklab oladi.
+[uv o‘rnating](https://docs.astral.sh/uv/getting-started/installation/). Docker build’da uv **0.13.13** ishlatiladi. PostgreSQL va Redis kerak; MinIO ixtiyoriy. Python **3.14** `.python-version` orqali tanlanadi; uv kerak bo‘lsa uni yuklab oladi.
 
 ```bash
 uv sync --locked
@@ -135,7 +135,7 @@ uv sync --locked                # Yangilangan lockfile’ni o‘rnatish
 
 Yangilashdan keyin test va lintni qayta ishlating. Oddiy install/deploy vaqtida `uv lock --upgrade` ishlatmang.
 
-Docker build `uv sync --locked --no-dev` bilan faqat runtime paketlarini o‘rnatadi. Container startida paket yuklanmaydi: `entrypoint.sh` tayyor `.venv` ichidagi Python va Daphne’dan foydalanadi. Docker foydalanuvchisiga host’da uv o‘rnatish shart emas.
+Docker build `uv sync --locked --no-dev --no-build` bilan faqat runtime paketlarini tayyor wheel’lardan o‘rnatadi; image’da kompilyator yo‘q, shuning uchun wheel’i chiqmagan paket build’ni to‘xtatadi. Container startida paket yuklanmaydi: `entrypoint.sh` tayyor `.venv` ichidagi Python va Daphne’dan foydalanadi. Docker foydalanuvchisiga host’da uv o‘rnatish shart emas.
 
 `requirements.txt` va `requirements-dev.txt` parallel yuritilmaydi. Faqat tashqi platforma talab qilsa lockfile’dan eksport qiling; eksport faylini qo‘lda tahrirlamang:
 
@@ -304,7 +304,7 @@ Messaging budget: conversation list **4 SQL** (COUNT + page + participants + lat
 - [ ] PostgreSQL hamda MinIO backup va restore jarayoni sinovdan o‘tgan
 - [ ] Sentry/monitoring va alertlar sozlangan
 - [ ] Docker image taglari production uchun pin qilingan
-- [ ] `pyproject.toml` va `uv.lock` Git’da, build `uv sync --locked --no-dev` orqali
+- [ ] `pyproject.toml` va `uv.lock` Git’da, build `uv sync --locked --no-dev --no-build` orqali
 - [ ] `uv run --locked python manage.py check --deploy` xatosiz tugagan
 - [ ] Test, lint va migration tekshiruvlari CI'dan o‘tgan
 
@@ -315,7 +315,7 @@ Messaging budget: conversation list **4 SQL** (COUNT + page + participants + lat
 - OTP cooldown, kunlik limit, urinish limiti va secure random kod ishlatiladi.
 - JWT refresh tokenlar rotate qilinadi va eski token blacklist'ga tushadi.
 - DRF default holatda autentifikatsiyani talab qiladi; public view'lar alohida `AllowAny` beradi.
-- Sentry'da default user PII va request body yig‘ish o‘chirilgan (`send_default_pii=False`, `max_request_body_size='never'`).
+- Sentry'da user PII, cookie, request body va SQL parametrlarini yig‘ish o‘chirilgan (sentry-sdk 3 `data_collection`, `max_request_body_size='never'`).
 
 ## 🤝 Template sifatida foydalanish
 
