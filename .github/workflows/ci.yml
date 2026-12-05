@@ -32,10 +32,10 @@ jobs:
       CACHE_URL: ""
       REDIS_URL: ""
     steps:
-      - uses: actions/checkout@v4
-      - uses: astral-sh/setup-uv@v6
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.4.2
         with:
-          version: "0.12.5"
+          version: "0.13.13"
           enable-cache: true
       - name: Install Python
         run: uv python install
@@ -49,3 +49,10 @@ jobs:
         run: uv run --locked python manage.py makemigrations --check --dry-run
       - name: Django system check
         run: uv run --locked python manage.py check
+
+  image:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build Docker image (wheel-only, no compiler)
+        run: docker build --pull -t django-boilerplate:ci .
