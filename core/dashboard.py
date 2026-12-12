@@ -9,6 +9,8 @@ import json
 from datetime import timedelta
 from types import SimpleNamespace
 
+from django.db.models import Count, Q
+from django.db.models.functions import TruncDate
 from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
@@ -17,7 +19,6 @@ from .models import DeviceToken, Notification, OTPVerification, User
 
 _PURPLE = '#9333ea'
 _GREEN = '#22c55e'
-_BLUE = '#3b82f6'
 
 
 def _dummy_recent_users(now):
@@ -31,37 +32,48 @@ def _dummy_recent_users(now):
 
 
 def _dummy_recent_notifications(now):
-    types = [
-        ('system', _('Tizim yangilandi')),
-        ('chat', _('Yangi xabar keldi')),
-        ('reminder', _('Eslatma: profilingizni to\'ldiring')),
-        ('promotion', _('20% chegirma aksiyasi')),
-        ('system', _('Parol muvaffaqiyatli o\'zgartirildi')),
+    titles = [
+        _('Tizim yangilandi'),
+        _('Yangi xabar keldi'),
+        _("Eslatma: profilingizni to'ldiring"),
+        _('20% chegirma aksiyasi'),
+        _("Parol muvaffaqiyatli o'zgartirildi"),
     ]
     return [
         SimpleNamespace(
             title=title,
-            type=t,
             user=SimpleNamespace(phone='+99890000000' + str(i)),
             created_at=now - timedelta(hours=i * 3),
             is_read=i % 2 == 0,
         )
-        for i, (t, title) in enumerate(types, start=1)
+        for i, title in enumerate(titles, start=1)
     ]
 
 
-def _seven_day_series(today, queryset_factory):
-    return [queryset_factory(today - timedelta(days=i)) for i in range(6, -1, -1)]
+def _daily_counts(queryset, field, days):
+    counts = dict(
+        queryset.annotate(day=TruncDate(field))
+        .filter(day__range=(days[0], days[-1]))
+        .values('day')
+        .annotate(total=Count('*'))
+        .values_list('day', 'total')
+    )
+    return [counts.get(day, 0) for day in days]
 
 
 def dashboard_callback(request, context):
     now = timezone.now()
     today = now.date()
-    week_ago = now - timedelta(days=7)
+    days = [today - timedelta(days=i) for i in range(6, -1, -1)]
+    signups = _daily_counts(User.objects, 'date_joined', days)
+    otps = _daily_counts(OTPVerification.objects, 'created_at', days)
 
-    total_users = User.objects.count()
-    new_users_week = User.objects.filter(date_joined__gte=week_ago).count()
-    otp_today = OTPVerification.objects.filter(created_at__date=today).count()
+    users = User.objects.aggregate(
+        total=Count('*'),
+        new=Count('pk', filter=Q(date_joined__gte=now - timedelta(days=7))),
+    )
+    total_users, new_users_week = users['total'], users['new']
+    otp_today = otps[-1]
     active_devices = DeviceToken.objects.filter(is_active=True).count()
     unread_notifications = Notification.objects.filter(is_read=False).count()
 
@@ -75,9 +87,7 @@ def dashboard_callback(request, context):
     if unread_notifications == 0:
         unread_notifications = 23
 
-    labels = [(today - timedelta(days=i)).strftime('%d.%m') for i in range(6, -1, -1)]
-    signups = _seven_day_series(today, lambda d: User.objects.filter(date_joined__date=d).count())
-    otps = _seven_day_series(today, lambda d: OTPVerification.objects.filter(created_at__date=d).count())
+    labels = [day.strftime('%d.%m') for day in days]
     if not any(signups):
         signups = [12, 18, 9, 24, 31, 22, 27]
     if not any(otps):

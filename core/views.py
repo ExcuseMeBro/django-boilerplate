@@ -124,5 +124,4 @@ class AppConfigView(generics.RetrieveAPIView):
     permission_classes = [permissions.AllowAny]
 
     def get_object(self):
-        # get_solo() would INSERT a row on an anonymous GET.
         return AppConfig.load()

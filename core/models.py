@@ -79,10 +79,6 @@ class OTPVerification(models.Model):
         from django.utils import timezone
         return self.expires_at < timezone.now()
 
-    @property
-    def is_active(self):
-        return not self.is_used and not self.is_expired
-
 
 class DeviceToken(models.Model):
     """FCM/APNs token registry."""
@@ -202,11 +198,6 @@ class AppConfig(models.Model):
         super().save(*args, **kwargs)
 
     @classmethod
-    def get_solo(cls):
-        obj = cls.objects.first()
-        return obj or cls.objects.create()
-
-    @classmethod
     def load(cls):
-        """Read-only counterpart to get_solo, for serving a GET without an INSERT."""
+        """Return saved settings or unsaved defaults without writing on GET."""
         return cls.objects.first() or cls()
