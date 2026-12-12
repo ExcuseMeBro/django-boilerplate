@@ -94,7 +94,7 @@ docker compose exec backend python manage.py createsuperuser
 
 ## 🛠️ Lokal ishlash — uv
 
-[uv o‘rnating](https://docs.astral.sh/uv/getting-started/installation/). Docker build’da uv **0.13.13** ishlatiladi. PostgreSQL va Redis kerak; MinIO ixtiyoriy. Python **3.14** `.python-version` orqali tanlanadi; uv kerak bo‘lsa uni yuklab oladi.
+[uv o‘rnating](https://docs.astral.sh/uv/getting-started/installation/). Docker build va CI’da uv **0.13.13** ishlatiladi. PostgreSQL va Redis kerak; MinIO ixtiyoriy. Python **3.14** `.python-version` orqali tanlanadi; uv kerak bo‘lsa uni yuklab oladi.
 
 ```bash
 uv sync --locked
@@ -135,7 +135,7 @@ uv sync --locked                # Yangilangan lockfile’ni o‘rnatish
 
 Yangilashdan keyin test va lintni qayta ishlating. Oddiy install/deploy vaqtida `uv lock --upgrade` ishlatmang.
 
-Docker build `uv sync --locked --no-dev --no-build` bilan faqat runtime paketlarini tayyor wheel’lardan o‘rnatadi; image’da kompilyator yo‘q, shuning uchun wheel’i chiqmagan paket build’ni to‘xtatadi. Container startida paket yuklanmaydi: `entrypoint.sh` tayyor `.venv` ichidagi Python va Daphne’dan foydalanadi. Docker foydalanuvchisiga host’da uv o‘rnatish shart emas.
+Docker build `uv sync --locked --no-dev --no-build` bilan faqat runtime paketlarini tayyor wheel’lardan o‘rnatadi; image’da kompilyator yo‘q, shuning uchun wheel’i chiqmagan paket build’ni to‘xtatadi (CI `image` job’i buni har push’da tekshiradi). Container startida paket yuklanmaydi: `entrypoint.sh` tayyor `.venv` ichidagi Python va Daphne’dan foydalanadi. Docker foydalanuvchisiga host’da uv o‘rnatish shart emas.
 
 `requirements.txt` va `requirements-dev.txt` parallel yuritilmaydi. Faqat tashqi platforma talab qilsa lockfile’dan eksport qiling; eksport faylini qo‘lda tahrirlamang:
 
@@ -251,7 +251,7 @@ uv run --locked python manage.py check
 uv run --locked python manage.py check --deploy
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) Python 3.14 / uv 0.12.5 bilan locked sync, Ruff, barcha regression testlari, migration drift va Django system check’ni bajaradi. PostgreSQL alohida Docker service’da; cache testlari LocMem bilan izolyatsiyalangan, Redis yoki SMS/push tarmoq chaqiruvlari kerak emas.
+GitHub Actions (`.github/workflows/ci.yml`) Python 3.14 / uv 0.13.13 bilan locked sync, Ruff, barcha regression testlari, migration drift va Django system check’ni bajaradi. PostgreSQL alohida Docker service’da; cache testlari LocMem bilan izolyatsiyalangan, Redis yoki SMS/push tarmoq chaqiruvlari kerak emas.
 
 ### Izolyatsiyalangan PostgreSQL testlari
 
