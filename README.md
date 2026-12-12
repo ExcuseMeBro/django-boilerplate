@@ -247,11 +247,12 @@ uv run --locked pytest
 uv run --locked coverage run -m pytest
 uv run --locked coverage report
 uv run --locked ruff check .
+uv run --locked python manage.py makemigrations --check --dry-run
 uv run --locked python manage.py check
 uv run --locked python manage.py check --deploy
 ```
 
-GitHub Actions (`.github/workflows/ci.yml`) Python 3.14 / uv 0.12.5 bilan locked sync, Ruff, barcha regression testlari, migration drift va Django system check’ni bajaradi. PostgreSQL alohida Docker service’da; cache testlari LocMem bilan izolyatsiyalangan, Redis yoki SMS/push tarmoq chaqiruvlari kerak emas.
+Testlarni alohida PostgreSQL bazasida ishga tushiring. Kesh testlari LocMem bilan izolyatsiyalangan, Redis yoki SMS/push tarmoq chaqiruvlari kerak emas.
 
 ### Izolyatsiyalangan PostgreSQL testlari
 
@@ -287,7 +288,6 @@ Messaging budget: conversation list **4 SQL** (COUNT + page + participants + lat
 ├── templates/           # Landing page
 ├── docker-compose.yaml  # PostgreSQL, Redis, MinIO va backend
 ├── .python-version      # Python 3.14
-├── .github/workflows/ci.yml # Locked install, lint va smoke checks
 ├── tests/               # uv launcher regression testlari
 ├── uv.lock              # Aniq dependency versiyalari va hash’lar
 └── pyproject.toml        # Runtime/dev paketlar, Pytest, Coverage va Ruff
@@ -306,7 +306,7 @@ Messaging budget: conversation list **4 SQL** (COUNT + page + participants + lat
 - [ ] Docker image taglari production uchun pin qilingan
 - [ ] `pyproject.toml` va `uv.lock` Git’da, build `uv sync --locked --no-dev --no-build` orqali
 - [ ] `uv run --locked python manage.py check --deploy` xatosiz tugagan
-- [ ] Test, lint va migration tekshiruvlari CI'dan o‘tgan
+- [ ] Test, lint va migratsiya tekshiruvlari lokal muhitda muvaffaqiyatli yakunlangan
 
 ## 🔒 Xavfsizlik eslatmalari
 
